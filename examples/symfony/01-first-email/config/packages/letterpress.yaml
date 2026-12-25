@@ -1,0 +1,10 @@
+# config/packages/letterpress.yaml
+letterpress:
+    # Where the templates of the e-mails are: render('welcome.html.twig') → templates/emails/welcome.html.twig
+    paths:
+        '%kernel.project_dir%/templates/emails': ~
+
+    # |trans, url() and path() of the application in the e-mails
+    twig_extensions:
+        - twig.extension.trans
+        - twig.extension.routing

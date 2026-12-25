@@ -1,0 +1,14 @@
+{# templates/emails/components/account_balance.html.twig: the public properties of AccountBalance are variables #}
+<Section class="balance{{ isLow ? ' balance-low' : '' }}">
+    <Text class="label">{{ 'email.balance.title'|trans }}</Text>
+    <Heading h2 class="amount">
+        <Price :amount="amount" :currency="currency" />
+    </Heading>
+
+    {% if isLow %}
+        <Text>{{ 'email.balance.low'|trans }}</Text>
+        <Button :href="url('billing_top_up')" class="top-up">
+            {{ 'email.balance.top_up'|trans }}
+        </Button>
+    {% endif %}
+</Section>

@@ -1,0 +1,20 @@
+{# templates/emails/welcome.html.twig #}
+<Html>
+    <Head :title="'email.welcome.subject'|trans">
+        <Style href="css/email.css" />
+    </Head>
+    <Body class="page">
+        <Preview>{{ 'email.welcome.preview'|trans }}</Preview>
+
+        {# the look is the classes of css/email.css; the gap of .sheet is the space between its blocks #}
+        <Container class="sheet">
+            <Heading class="title">{{ 'email.welcome.title'|trans({'%name%': name}) }}</Heading>
+            <Text>{{ 'email.welcome.text'|trans }}</Text>
+            <Button :href="url('dashboard')" class="button">{{ 'email.welcome.button'|trans }}</Button>
+        </Container>
+
+        <Container class="footer">
+            <Text class="small">{{ 'email.footer'|trans }}</Text>
+        </Container>
+    </Body>
+</Html>

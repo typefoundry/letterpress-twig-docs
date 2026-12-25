@@ -1,0 +1,116 @@
+{#- A page of the site: the guide, the outline and the components on the left, the text on the right -#}
+{%- import 'icons.html.twig' as ui -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} · Letterpress{{ for ? ' for ' ~ for }}</title>
+    <meta name="description" content="{{ description }}">
+    <meta property="og:title" content="{{ title }} · Letterpress{{ for ? ' for ' ~ for }}">
+    <meta property="og:description" content="{{ description }}">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='30' height='30' rx='7' fill='%23f4ecdc'/%3E%3Crect x='2.5' y='2.5' width='25' height='25' rx='5' fill='none' stroke='%23e0620f'/%3E%3Cpath transform='translate(7 21.5) scale(0.9 1)' fill='%23f08a45' d='M9.585 0L0.300 0L0.300-2.460L1.050-2.460L1.050-9.210L0.300-9.210L0.300-11.670L6.630-11.670L6.630-9.210L5.250-9.210L5.250-2.460L6.600-2.460L6.600-3.840L9.585-3.840L9.585 0ZM10.095 0L10.095-2.460L10.845-2.460L10.845-9.210L10.095-9.210L10.095-11.670L16.680-11.670Q18.615-11.670 19.635-10.838Q20.655-10.005 20.655-8.145L20.655-8.145Q20.655-6.285 19.635-5.452Q18.615-4.620 16.680-4.620L16.680-4.620L15.045-4.620L15.045-2.460L16.485-2.460L16.485 0L10.095 0ZM15.045-6.750L15.555-6.750Q16.425-6.750 16.425-7.710L16.425-7.710L16.425-8.250Q16.425-8.745 16.207-8.977Q15.990-9.210 15.555-9.210L15.555-9.210L15.045-9.210L15.045-6.750Z'/%3E%3Cpath transform='translate(6 20.5) scale(0.9 1)' fill='%231c1a17' stroke='%23f4ecdc' stroke-width='0.35' stroke-linejoin='round' d='M9.585 0L0.300 0L0.300-2.460L1.050-2.460L1.050-9.210L0.300-9.210L0.300-11.670L6.630-11.670L6.630-9.210L5.250-9.210L5.250-2.460L6.600-2.460L6.600-3.840L9.585-3.840L9.585 0ZM10.095 0L10.095-2.460L10.845-2.460L10.845-9.210L10.095-9.210L10.095-11.670L16.680-11.670Q18.615-11.670 19.635-10.838Q20.655-10.005 20.655-8.145L20.655-8.145Q20.655-6.285 19.635-5.452Q18.615-4.620 16.680-4.620L16.680-4.620L15.045-4.620L15.045-2.460L16.485-2.460L16.485 0L10.095 0ZM15.045-6.750L15.555-6.750Q16.425-6.750 16.425-7.710L16.425-7.710L16.425-8.250Q16.425-8.745 16.207-8.977Q15.990-9.210 15.555-9.210L15.555-9.210L15.045-9.210L15.045-6.750Z'/%3E%3C/svg%3E">
+    <script>
+        // Before the paint: the look of the page, no flash
+        try { document.documentElement.dataset.ui = localStorage.getItem('letterpress-docs:ui') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) { document.documentElement.dataset.ui = 'light'; }
+    </script>
+    <link rel="stylesheet" href="{{ root }}assets/docs.css?{{ version }}">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">
+            {% include 'mark.html.twig' %}
+            <a class="brand-name" href="{{ home }}">Letterpress<small>{{ for ?: 'Documentation' }}</small></a>
+            <button class="icon-button" type="button" data-ui-toggle data-tooltip="Light / dark" aria-label="Light / dark">
+                <span data-ui-icon="dark">{{ ui.icon('moon') }}</span><span data-ui-icon="light">{{ ui.icon('sun') }}</span>
+            </button>
+        </div>
+
+        <div class="nav-label">Documentation</div>
+        <nav class="doc-pages">
+            {% for page in pages %}
+                <a class="doc-page{{ page.active ? ' active' }}" href="{{ page.url }}">
+                    <span class="tile">{{ ui.icon(page.icon, 16) }}</span>
+                    <span><strong>{{ page.title }}</strong><small>{{ page.description }}</small></span>
+                </a>
+            {% endfor %}
+        </nav>
+
+        {#
+            One list: the sections of a page of the guide, then the components by group (always, as in the docs
+            of React Email); on the page of a component, its sections are under it
+        #}
+        <div class="nav-label">{{ component ? 'Components' : 'On this page' }}</div>
+        <div class="toc-filter">
+            {{ ui.icon('search', 13) }}
+            <input type="search" placeholder="{{ component ? 'Filter components' : 'Filter sections and components' }}" data-toc-filter aria-label="Filter" autocomplete="off">
+        </div>
+        <nav class="outline">
+            <div class="toc components-toc" data-toc>
+                {% if not component %}
+                    {% for section in outline %}
+                        <div class="group" data-group>
+                            <a href="#{{ section.id }}" data-for="{{ section.id }}">{{ section.title }}</a>
+                            {% if section.children is not empty %}
+                                <div class="sub">
+                                    {% for child in section.children %}
+                                        <a href="#{{ child.id }}" data-for="{{ child.id }}">{{ child.title }}</a>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <div class="toc-section-label">Components</div>
+                {% endif %}
+                {% for group in groups %}
+                    <div class="toc-group-label">{{ group.title }}</div>
+                    {% for item in group.components %}
+                        <div class="group component{{ item.active ? ' open' }}" data-group>
+                            <a href="{{ item.url }}"{{ item.active ? ' class="current" aria-current="page"' }}>{{ item.title }}</a>
+                            {% if item.outline is not empty %}
+                                <div class="sub">
+                                    {% for section in item.outline %}
+                                        <a href="#{{ section.id }}" data-for="{{ section.id }}">{{ section.title }}</a>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+                <p class="empty" data-toc-empty hidden>Nothing matches.</p>
+            </div>
+        </nav>
+        <div class="shortcuts">
+            <span><kbd>/</kbd> filter</span>
+        </div>
+        <div class="sidebar-resize" data-sidebar-resize data-tooltip="Drag to resize · double-click to reset" data-tooltip-side="right"></div>
+    </aside>
+
+    <button class="menu-backdrop" type="button" data-menu-close aria-label="Close the menu"></button>
+
+    <main class="docs-main" data-docs>
+        <header class="docs-top">
+            <button class="icon-button menu-button" type="button" data-menu aria-expanded="false" aria-label="Menu">{{ ui.icon('menu') }}</button>
+            {% if component %}<a class="crumbs" href="{{ componentsUrl }}">Components</a><span class="crumbs">/</span>{% endif %}
+            <span class="here">{{ title }}</span>
+            <span class="spacer"></span>
+            {% if repository %}<a class="button ghost" href="{{ repository }}">GitHub</a>{% endif %}
+        </header>
+        <div class="reading"><i data-reading></i></div>
+        <article class="prose">
+            {% if component %}<h1 class="component-title"><small>{{ group }}</small>{{ title }}</h1>{% endif %}
+            {{ html|raw }}
+            {% if previous or next %}
+                <nav class="pager">
+                    {% if previous %}<a href="{{ previous.url }}"><small>← Previous</small>{{ previous.title }}</a>{% else %}<span></span>{% endif %}
+                    {% if next %}<a class="next" href="{{ next.url }}"><small>Next →</small>{{ next.title }}</a>{% endif %}
+                </nav>
+            {% endif %}
+        </article>
+    </main>
+</div>
+
+<script src="{{ root }}assets/docs.js?{{ version }}"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{# templates/emails/balance.html.twig, the template of App\Email\BalanceEmail: send with template_engine "none" #}
+<Html>
+    <Head :title="'email.balance.subject'|trans">
+        <Style href="css/email.css" />     {# .page, .sheet, .footer: as in 01-first-email #}
+        <Style>
+            .balance { padding: 24px; background-color: #f4f4f5; border-radius: 8px; gap: var(--spacing-sm); }
+            .balance-low { background-color: #fef2f2; }
+            .top-up { padding: 10px 20px; background-color: #dc2626; border-radius: 6px; }
+        </Style>
+    </Head>
+    <Body class="page">
+        <Preview>{{ 'email.balance.preview'|trans({'%name%': name}) }}</Preview>
+
+        <Container class="sheet">
+            <Heading class="title">{{ 'email.hello'|trans({'%name%': name}) }}</Heading>
+
+            {# The component loads the balance itself #}
+            <AccountBalance :userId="userId" />
+        </Container>
+
+        <Container class="footer">
+            <Text class="small"><Anchor :href="email_unsubscribe_url()">{{ 'email.unsubscribe'|trans }}</Anchor></Text>
+        </Container>
+    </Body>
+</Html>

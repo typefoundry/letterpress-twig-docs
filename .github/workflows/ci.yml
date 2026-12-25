@@ -1,0 +1,77 @@
+name: CI
+
+on:
+    push:
+    pull_request:
+
+defaults:
+    run:
+        working-directory: letterpress-twig-docs
+
+jobs:
+    site:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  path: letterpress-twig-docs
+
+            # letterpress: a path repository of composer.json (../letterpress) until it is on Packagist
+            - uses: actions/checkout@v7
+              with:
+                  repository: ${{ github.repository_owner }}/letterpress
+                  # Private repositories: a token that reads them; GITHUB_TOKEN sees this one only
+                  token: ${{ secrets.PACKAGES_TOKEN || github.token }}
+                  path: letterpress
+
+            # letterpress-twig: a path repository of composer.json (../letterpress-twig) until it is on Packagist
+            - uses: actions/checkout@v7
+              with:
+                  repository: ${{ github.repository_owner }}/letterpress-twig
+                  # Private repositories: a token that reads them; GITHUB_TOKEN sees this one only
+                  token: ${{ secrets.PACKAGES_TOKEN || github.token }}
+                  path: letterpress-twig
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  extensions: dom, libxml, mbstring
+                  coverage: none
+
+            - uses: ramsey/composer-install@v3
+              with:
+                  working-directory: letterpress-twig-docs
+
+            - name: Code style, PHPStan, tests
+              run: composer check
+
+            - name: The site
+              run: php bin/build --repository=${{ github.server_url }}/${{ github.repository }}
+
+            # The HTML, ready for any static hosting
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: site
+                  path: letterpress-twig-docs/dist
+
+            - uses: actions/upload-pages-artifact@v5
+              if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+              with:
+                  path: letterpress-twig-docs/dist
+
+    # GitHub Pages; Settings → Pages → Source: GitHub Actions
+    pages:
+        needs: site
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        runs-on: ubuntu-latest
+        permissions:
+            pages: write
+            id-token: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        concurrency:
+            group: pages
+        steps:
+            - id: deployment
+              uses: actions/deploy-pages@v5

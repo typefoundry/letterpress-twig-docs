@@ -1,0 +1,26 @@
+{#
+    templates/emails/order_shipped.html.twig, the template of App\Email\OrderShippedEmail, template_engine "simple".
+    {{ shopName }} is the same for everyone: put in now by Twig.
+    [[Name]], [[TrackingUrl]] are personal: the mail service puts them in for each recipient.
+#}
+<Html syntax="simple">
+    <Head :title="this.subject">
+        <Style href="css/email.css" />     {# .page, .sheet, .footer: as in 01-first-email #}
+    </Head>
+    <Body class="page">
+        <Preview>Your order from {{ shopName }} is on its way</Preview>
+
+        <Container class="sheet">
+            <Heading class="title">Your order is on its way, [[Name|customer]]!</Heading>
+            <Text>The courier will bring it in 3–5 days. Track the parcel to know the exact time.</Text>
+
+            <Button href="[[TrackingUrl]]" class="button">Track the parcel</Button>
+        </Container>
+
+        <Container class="footer">
+            <Text class="small">
+                {{ shopName }} · <Anchor :href="email_unsubscribe_url()">Unsubscribe</Anchor>
+            </Text>
+        </Container>
+    </Body>
+</Html>

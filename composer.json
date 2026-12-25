@@ -1,0 +1,68 @@
+{
+    "name": "typefoundry/letterpress-twig-docs",
+    "description": "The documentation of Letterpress: the Markdown, and the static site built from it",
+    "type": "project",
+    "license": "MIT",
+    "version": "1.0.0",
+    "require": {
+        "php": "^8.2",
+        "league/commonmark": "^2.4",
+        "tailwindphp/tailwindphp": "^1.8",
+        "twig/twig": "^3.21",
+        "typefoundry/letterpress": "^1.0",
+        "typefoundry/letterpress-twig": "^1.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.75",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5 || ^12.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Typefoundry\\LetterpressTwigDocs\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Typefoundry\\LetterpressTwigDocs\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "platform": {
+            "php": "8.2.0"
+        }
+    },
+    "scripts": {
+        "build": "@php bin/build",
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -S localhost:8090 -t dist"
+        ],
+        "test": "phpunit",
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "cs-fix": "php-cs-fixer fix",
+        "check": [
+            "@cs",
+            "@phpstan",
+            "@test"
+        ]
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../letterpress",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "../letterpress-twig",
+            "options": {
+                "symlink": true
+            }
+        }
+    ]
+}

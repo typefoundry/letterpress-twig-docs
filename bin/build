@@ -1,0 +1,29 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Builds the site: php bin/build [directory = dist] [--repository=https://github.com/<owner>/<name>]
+ * --repository: the links to the files of the repository, and the button in the header.
+ */
+
+use Typefoundry\LetterpressTwigDocs\SiteBuilder;
+use Typefoundry\LetterpressTwigDocs\TwigEngine;
+
+$root = dirname(__DIR__);
+require $root.'/vendor/autoload.php';
+
+$target = $root.'/dist';
+$repository = null;
+foreach (array_slice($argv, 1) as $argument) {
+    if (str_starts_with($argument, '--repository=')) {
+        $repository = rtrim(substr($argument, 13), '/') ?: null;
+    } elseif (str_starts_with($argument, '-')) {
+        fwrite(\STDERR, "Unknown option $argument\n");
+        exit(2);
+    } else {
+        $target = $argument;
+    }
+}
+
+$files = (new SiteBuilder($root, new TwigEngine(), $repository))->build($target);
+printf("%d files in %s: open index.html\n", count($files), $target);

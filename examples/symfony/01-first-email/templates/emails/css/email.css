@@ -1,0 +1,10 @@
+/* templates/emails/css/email.css */
+/* padding, background-color, border-radius, text-align of a box: its look, the widths of the columns are counted from them */
+.page { padding: 32px 16px; background-color: #f4f4f5; font-family: Helvetica, Arial, sans-serif; color: #3f3f46; }
+.sheet { padding: 32px; background-color: #ffffff; border-radius: 12px; gap: var(--spacing-md); }
+.footer { padding: 16px 32px; text-align: center; }
+@media (max-width: 600px) { .sheet { padding: 24px 16px !important; } }
+
+.title { font-size: 24px; line-height: 32px; color: #18181b; }
+.button { padding: 12px 24px; background-color: #4f46e5; border-radius: 6px; font-size: 16px; font-weight: bold; }
+.small { font-size: 12px; color: #a1a1aa; }
