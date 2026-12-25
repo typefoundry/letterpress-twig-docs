@@ -352,14 +352,14 @@ $this->mailService->sendBatch($rendered->syntax->value, $subject, $rendered->htm
 
 `{{ }}` is Twig, filled in now. `[[ ]]` and `[% %]` are for later: they become `{{ }}` and `{% %}` in the email.
 
-| `syntax` | Service | In the template |
-|---|---|---|
-| `simple` | Unisender Go | `[[Name]]`, `[[Name\|customer]]` |
-| `liquid` | Unisender Go | `[[ name ]]`, `[% if vip %]…[% endif %]` |
-| `velocity` | Unisender Go | `$name`, `#if($vip)…#end` |
-| `handlebars` | Amazon SES, Mandrill | `[[name]]`, `[[#each items]]…[[/each]]` |
-| `mustache` | Postmark | `[[name]]`, `[[#lines]]…[[/lines]]` |
-| `mailchimp` | Mailchimp | `*\|FNAME\|*`, `*\|IF:VIP\|*…*\|END:IF\|*` |
+| `syntax` | In the template |
+|---|---|
+| `simple` | `[[Name]]`, `[[Name\|customer]]` |
+| `liquid` | `[[ name ]]`, `[% if vip %]…[% endif %]` |
+| `velocity` | `$name`, `#if($vip)…#end` |
+| `handlebars` | `[[name]]`, `[[#each items]]…[[/each]]` |
+| `mustache` | `[[name]]`, `[[#lines]]…[[/lines]]` |
+| `mailchimp` | `*\|FNAME\|*`, `*\|IF:VIP\|*…*\|END:IF\|*` |
 
 - [`<Substitution name="Name" default="customer" />`](components/Substitution.md) is written the same for every engine.
 - **Data never becomes a substitution**: a customer named `{{Name}}` stays text. Everything Twig prints is escaped; a
