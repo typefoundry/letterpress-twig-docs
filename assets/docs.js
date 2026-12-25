@@ -18,12 +18,13 @@
     document.querySelector('[data-menu-close]').addEventListener('click', () => menu(false));
     document.querySelector('.sidebar').addEventListener('click', (event) => { if (event.target.closest('a')) menu(false); });
 
-    // The outline follows the reading: the last heading above the top of the page; its section opens
+    // The outline follows the reading: the last heading above the top of the page
     const main = document.querySelector('[data-docs]');
     const toc = document.querySelector('[data-toc]');
     const links = [...toc.querySelectorAll('a[data-for]')];
     const headings = links.map((link) => document.getElementById(link.dataset.for)).filter(Boolean);
     const reading = document.querySelector('[data-reading]');
+    let last = null;
     const follow = () => {
         const top = main.scrollTop + 96;
         let current = headings[0];
@@ -33,11 +34,24 @@
         links.forEach((link) => link.classList.toggle('current', link.dataset.for === current?.id));
         const active = links.find((link) => link.classList.contains('current'));
         toc.querySelectorAll('[data-group]').forEach((group) => group.classList.toggle('open', group.contains(active)));
-        active?.scrollIntoView({ block: 'nearest' });
+        // The list moves only when another section begins, and not at all while it is on the screen
+        const here = active ?? toc.querySelector('.current');
+        if (here !== last) here?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        last = here;
         reading.style.width = Math.min(100, main.scrollTop / Math.max(1, main.scrollHeight - main.clientHeight) * 100) + '%';
     };
     main.addEventListener('scroll', () => requestAnimationFrame(follow), { passive: true });
     follow();
+
+    // The list fades where there is more of it
+    const outline = document.querySelector('[data-outline]');
+    const fade = () => {
+        outline.classList.toggle('more-up', outline.scrollTop > 4);
+        outline.classList.toggle('more-down', outline.scrollHeight - outline.clientHeight - outline.scrollTop > 4);
+    };
+    outline.addEventListener('scroll', fade, { passive: true });
+    new ResizeObserver(fade).observe(outline);
+    new ResizeObserver(fade).observe(toc);
 
     // The filter of the sections: a section shows when it or one of its subsections matches
     const filter = document.querySelector('[data-toc-filter]');

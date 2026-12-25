@@ -27,13 +27,9 @@
             </button>
         </div>
 
-        <div class="nav-label">Documentation</div>
-        <nav class="doc-pages">
+        <nav class="doc-pages" aria-label="Documentation">
             {% for page in pages %}
-                <a class="doc-page{{ page.active ? ' active' }}" href="{{ page.url }}">
-                    <span class="tile">{{ ui.icon(page.icon, 16) }}</span>
-                    <span><strong>{{ page.title }}</strong><small>{{ page.description }}</small></span>
-                </a>
+                <a class="doc-page{{ page.active ? ' active' }}" href="{{ page.url }}"{{ page.active ? ' aria-current="page"' }} title="{{ page.description }}">{{ page.title }}</a>
             {% endfor %}
         </nav>
 
@@ -41,12 +37,11 @@
             One list: the sections of a page of the guide, then the components by group (always, as in the docs
             of React Email); on the page of a component, its sections are under it
         #}
-        <div class="nav-label">{{ component ? 'Components' : 'On this page' }}</div>
         <div class="toc-filter">
             {{ ui.icon('search', 13) }}
-            <input type="search" placeholder="{{ component ? 'Filter components' : 'Filter sections and components' }}" data-toc-filter aria-label="Filter" autocomplete="off">
+            <input type="search" placeholder="{{ component ? 'Filter components' : 'Filter' }}" data-toc-filter aria-label="Filter" autocomplete="off"><kbd>/</kbd>
         </div>
-        <nav class="outline">
+        <nav class="outline" data-outline aria-label="{{ component ? 'Components' : 'On this page' }}">
             <div class="toc components-toc" data-toc>
                 {% if not component %}
                     {% for section in outline %}
@@ -81,25 +76,25 @@
                 <p class="empty" data-toc-empty hidden>Nothing matches.</p>
             </div>
         </nav>
-        <div class="shortcuts">
-            <span><kbd>/</kbd> filter</span>
+        <div class="side-links">
+            <a href="https://typefoundry.github.io/letterpress-preview/">About</a>
+            {% if repository %}<a href="{{ repository }}">GitHub</a>{% endif %}
         </div>
         <div class="sidebar-resize" data-sidebar-resize data-tooltip="Drag to resize · double-click to reset" data-tooltip-side="right"></div>
     </aside>
 
     <button class="menu-backdrop" type="button" data-menu-close aria-label="Close the menu"></button>
 
-    <main class="docs-main" data-docs>
+    <div class="docs-side">
         <header class="docs-top">
             <button class="icon-button menu-button" type="button" data-menu aria-expanded="false" aria-label="Menu">{{ ui.icon('menu') }}</button>
-            {% if component %}<a class="crumbs" href="{{ componentsUrl }}">Components</a><span class="crumbs">/</span>{% endif %}
+            {% if component %}<a class="crumbs" href="{{ componentsUrl }}">Components</a><span class="crumbs">/</span><span class="crumbs">{{ group }}</span><span class="crumbs">/</span>{% endif %}
             <span class="here">{{ title }}</span>
-            <span class="spacer"></span>
-            {% if repository %}<a class="button ghost" href="{{ repository }}">GitHub</a>{% endif %}
         </header>
+    <main class="docs-main" data-docs>
         <div class="reading"><i data-reading></i></div>
         <article class="prose">
-            {% if component %}<h1 class="component-title"><small>{{ group }}</small>{{ title }}</h1>{% endif %}
+            {% if component %}<h1>{{ title }}</h1>{% endif %}
             {{ html|raw }}
             {% if previous or next %}
                 <nav class="pager">
@@ -109,6 +104,7 @@
             {% endif %}
         </article>
     </main>
+    </div>
 </div>
 
 <script src="{{ root }}assets/docs.js?{{ version }}"></script>
