@@ -21,7 +21,7 @@ composer require --dev typefoundry/letterpress-dev-bundle
 You make the emails with both, and production has only the first: `composer install --no-dev`. The dev bundle is
 optional, the emails are the same without it.
 
-PHP 8.2+, Symfony 6.4 or 7. Without Flex, add the bundles to `config/bundles.php`:
+PHP 8.2+, Symfony 6.4, 7 or 8. Without Flex, add the bundles to `config/bundles.php`:
 
 ```php
 Typefoundry\LetterpressBundle\LetterpressBundle::class => ['all' => true],
