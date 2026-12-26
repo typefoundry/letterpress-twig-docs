@@ -30,7 +30,7 @@ Typefoundry\LetterpressDevBundle\LetterpressDevBundle::class => ['dev' => true, 
 
 ### The Dev Bundle
 
-The preview needs its routes, the Flex recipe adds them:
+The preview needs its routes, add this file:
 
 ```yaml
 # config/routes/letterpress_dev.yaml
@@ -38,6 +38,13 @@ when@dev:
     _email_preview:
         resource: '@LetterpressDevBundle/config/routes/preview.php'
         prefix: /_email
+```
+
+The Flex recipes of the bundles are [waiting for a review](https://github.com/symfony/recipes-contrib/pull/2157). Once they
+are accepted, this command before the installation lets Flex add the file for you:
+
+```bash
+composer config extra.symfony.allow-contrib true
 ```
 
 | | |
