@@ -29,5 +29,8 @@ It is a [box](../components.md#css-of-the-boxes):
 - `font-weight`, `letter-spacing` and other text styles go to the link;
 - `.Button { … }` in the theme is the look of every button.
 
+With a `width` the text stays on one line when the e-mail is forwarded in the new Outlook too, if it fits. The exception
+is a class with a `padding` of its own for phones (in `@media`): there the forwarded text may go to a second line.
+
 `bulletproof` for all of them: `components: { Button: { bulletproof: true } }` in the
 [theme](../components.md#advanced-defaults-and-variants). Give a long text a `width` then: in Outlook the size is fixed.
