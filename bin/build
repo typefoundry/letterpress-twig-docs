@@ -25,5 +25,5 @@ foreach (array_slice($argv, 1) as $argument) {
     }
 }
 
-$files = (new SiteBuilder($root, new TwigEngine(), $repository))->build($target);
+$files = (new SiteBuilder($root, new TwigEngine(), $repository, 'Symfony and Twig'))->build($target);
 printf("%d files in %s: open index.html\n", count($files), $target);
