@@ -55,7 +55,7 @@
             "options": {
                 "symlink": true,
                 "versions": {
-                    "typefoundry/letterpress": "1.1.0"
+                    "typefoundry/letterpress": "1.2.0"
                 }
             }
         },
@@ -65,7 +65,7 @@
             "options": {
                 "symlink": true,
                 "versions": {
-                    "typefoundry/letterpress-twig": "1.1.0"
+                    "typefoundry/letterpress-twig": "1.2.0"
                 }
             }
         }
