@@ -93,7 +93,8 @@ makes it work everywhere, Outlook included.
 - A `Row` gives its box to each of its columns.
 
 A rule of the name of a box is the look of all of them: `.Button { border-radius: 999px; }`, `.hero .Button { … }`. A class
-of a tag wins over it. `.Button` takes text styles too: `font-family`, `font-size`, `letter-spacing`.
+of a tag wins over it. The rule takes any CSS, as a class does: `.Button { font-size: 17px; }`, `.Section { box-shadow: … }`.
+The rule of a `Row` is for each of its columns.
 
 ## Space Between Blocks
 
