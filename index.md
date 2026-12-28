@@ -332,8 +332,8 @@ bin/console lint:twig templates --excludes=emails
 
 ## Different Blocks for Each User
 
-Your PHP code picks the blocks: each one is an object of [your component](#your-own-components), with its data in the
-constructor.
+The class of the email picks the blocks: each one is an object of [your component](#your-own-components), with its data
+in the constructor.
 
 ```php
 // src/Email/Component/Cart.php
@@ -352,9 +352,16 @@ final readonly class Cart
 #[AsEmail(template: 'emails/weekly.html.twig')]
 final readonly class WeeklyEmail
 {
-    public function __construct(
-        public array $blocks,
-    ) {
+    /** @var list<object|null> */
+    public array $blocks;
+
+    public function __construct(User $user)
+    {
+        $this->blocks = [
+            new Hello($user->name),
+            $user->cart ? new Cart($user->cart) : null,
+            $user->isNew ? new FirstSteps() : null,
+        ];
     }
 }
 ```
@@ -368,11 +375,7 @@ final readonly class WeeklyEmail
 
 ```php
 // $emails is the service EmailRenderer
-$email = $emails->renderHtmlAndText(new WeeklyEmail([
-    new Hello($user->name),
-    $user->cart ? new Cart($user->cart) : null,
-    $user->isNew ? new FirstSteps() : null,
-]));
+$email = $emails->renderHtmlAndText(new WeeklyEmail($user));
 
 $mailer->send((new Email())
     ->to($user->email)->subject('Your week')
