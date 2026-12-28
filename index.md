@@ -330,6 +330,67 @@ bin/console letterpress:lint templates/emails
 bin/console lint:twig templates --excludes=emails
 ```
 
+## Different Blocks for Each User
+
+Your PHP code picks the blocks: each one is an object of [your component](#your-own-components), with its data in the
+constructor.
+
+```php
+// src/Email/Component/Cart.php
+#[AsEmailComponent]
+final readonly class Cart
+{
+    public function __construct(
+        public array $items,
+    ) {
+    }
+}
+```
+
+```php
+// src/Email/WeeklyEmail.php
+#[AsEmail(template: 'emails/weekly.html.twig')]
+final readonly class WeeklyEmail
+{
+    public function __construct(
+        public array $blocks,
+    ) {
+    }
+}
+```
+
+```twig
+{# templates/emails/weekly.html.twig #}
+<Layout>
+    {% for block in blocks %}{{ block }}{% endfor %}
+</Layout>
+```
+
+```php
+// $emails is the service EmailRenderer
+$email = $emails->renderHtmlAndText(new WeeklyEmail([
+    new Hello($user->name),
+    $user->cart ? new Cart($user->cart) : null,
+    $user->isNew ? new FirstSteps() : null,
+]));
+
+$mailer->send((new Email())
+    ->to($user->email)->subject('Your week')
+    ->html($email->html)->text($email->text));
+```
+
+- `{{ block }}` prints a component as its tag does; `null` prints nothing.
+- `Cart` still has its tag, `<Cart :items="items" />`: the arguments of the constructor are its props.
+- All the arguments of such a constructor are public properties. A component that needs services is a tag only.
+- Its `mount()` is not called: the object is yours.
+
+When the blocks are always the same, conditions in the template are enough:
+
+```twig
+<Hello :name="user.name" />
+{% if user.cart %}<Cart :items="user.cart" />{% endif %}
+```
+
 ## Sending
 
 ### Symfony Mailer
