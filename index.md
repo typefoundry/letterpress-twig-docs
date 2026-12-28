@@ -54,6 +54,18 @@ composer config extra.symfony.allow-contrib true
 | `letterpress:lint` | the [syntax of the templates](#your-own-components), for the CI |
 | `letterpress:web-types` | the autocompletion in PhpStorm |
 
+### With an AI Agent
+
+A skill teaches Claude Code, Codex, Cursor and other coding agents the components and how to check an email. It is in the
+dev bundle, and [Symfony AI Mate](https://github.com/symfony/ai-mate) installs it:
+
+```bash
+vendor/bin/mate discover
+```
+
+Without Mate, take it from GitHub: `npx skills add typefoundry/letterpress-dev-bundle`. For a chat, there is this
+documentation [in one file](https://typefoundry.github.io/letterpress-twig-docs/llms-full.txt).
+
 No Symfony? See [Without Symfony](#without-symfony). Laravel and Blade have a documentation of their own, `typefoundry/letterpress-blade-docs`.
 
 ## Your First Email

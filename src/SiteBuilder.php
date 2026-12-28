@@ -8,7 +8,7 @@ use Typefoundry\Letterpress\Highlight\CodeHighlighter;
 
 /**
  * The documentation as a static site: the pages of the Markdown (index.md, components.md, components/<Name>.md), the
- * ```demo examples rendered as e-mails. All links are relative: the site works in any directory of any host, and
+ * ```demo examples rendered as e-mails; for the AI agents, the Markdown itself, llms.txt and llms-full.txt. All links are relative: the site works in any directory of any host, and
  * opened from the disk.
  */
 final class SiteBuilder
@@ -68,10 +68,14 @@ final class SiteBuilder
         foreach ($this->pages() as $page) {
             $markdown = $this->markdown($page);
             $files[$page.'.html'] = $this->page($page, $markdown, $version);
+            $files[$page.'.md'] = $this->plainMarkdown($markdown);
             foreach (self::demos($markdown) as $index => $source) {
                 $files[self::demoFile($page, $index)] = $this->demo($source, $page.' #'.$index);
             }
         }
+
+        $files['llms.txt'] = $this->llms();
+        $files['llms-full.txt'] = implode("\n", array_map(static fn (string $page): string => $files[$page.'.md'], $this->pages()));
 
         foreach ($files as $file => $content) {
             $path = $target.'/'.$file;
@@ -103,6 +107,47 @@ final class SiteBuilder
         return is_file($file) ? (string) file_get_contents($file) : throw new \RuntimeException(\sprintf('No "%s": each built-in component has its page.', $file));
     }
 
+    /**
+     * The index of the documentation for the AI agents, see llmstxt.org: each page as Markdown.
+     */
+    private function llms(): string
+    {
+        // GitHub Pages of the repository; without it the links are relative, as in the pages
+        $site = null !== $this->repository && 1 === preg_match('~^https://github\.com/([^/]+)/([^/]+)$~', $this->repository, $match) ? 'https://'.strtolower($match[1]).'.github.io/'.$match[2].'/' : '';
+        $about = fn (string $page): string => self::description(self::markdownHtml($this->markdown($page)));
+
+        $text = '# Letterpress'.('' !== $this->for ? ' for '.$this->for : '')."\n\n> ".$about('index')."\n\n## Guide\n\n";
+        foreach (self::GUIDE as $page => $meta) {
+            $text .= \sprintf("- [%s](%s%s.md): %s\n", $meta['title'], $site, $page, $meta['description']);
+        }
+        $text .= \sprintf("- [All the pages in one file](%sllms-full.txt)\n", $site);
+        foreach (self::COMPONENT_GROUPS as $group => $names) {
+            $text .= "\n## Components: $group\n\n";
+            foreach ($names as $name) {
+                $text .= \sprintf("- [%s](%s%s.md): %s\n", $name, $site, self::COMPONENT_PAGE.$name, $about(self::COMPONENT_PAGE.$name));
+            }
+        }
+
+        return $text;
+    }
+
+    /**
+     * A page for the AI agents: a ```demo is a code as any other, the links to the files of the repositories lead to GitHub.
+     */
+    private function plainMarkdown(string $markdown): string
+    {
+        $markdown = (string) preg_replace('/^```demo$/m', '```'.$this->engine->language(), $markdown);
+        if (null === $this->repository) {
+            return $markdown;
+        }
+
+        return (string) preg_replace(
+            ['~\]\(\.\./(letterpress-[a-z-]+)/([^)]+)\)~', '~\]\((examples/[^)]+)\)~'],
+            [']('.\dirname($this->repository).'/$1/tree/HEAD/$2)', ']('.$this->repository.'/tree/HEAD/$1)'],
+            $markdown,
+        );
+    }
+
     private function clean(string $target): void
     {
         if (!is_dir($target) || [] === array_diff(scandir($target) ?: [], ['.', '..'])) {
@@ -111,7 +156,7 @@ final class SiteBuilder
         if (!is_file($target.'/'.self::MARKER)) {
             throw new \RuntimeException(\sprintf('"%s" is not empty and is not a site built before: choose another directory.', $target));
         }
-        foreach (['*.html', 'components/*.html', 'demo/*.html', 'demo/components/*.html', 'assets/*'] as $pattern) {
+        foreach (['*.html', '*.md', 'llms*.txt', 'components/*.html', 'components/*.md', 'demo/*.html', 'demo/components/*.html', 'assets/*'] as $pattern) {
             array_map(unlink(...), glob($target.'/'.$pattern) ?: []);
         }
     }
@@ -154,6 +199,7 @@ final class SiteBuilder
             'previous' => \is_int($position) ? $link($components[$position - 1] ?? null) : null,
             'next' => \is_int($position) ? $link($components[$position + 1] ?? null) : null,
             'root' => self::root($page),
+            'markdownUrl' => self::root($page).$page.'.md',
             'home' => self::url($page, 'index'),
             'componentsUrl' => self::url($page, 'components'),
             'repository' => $this->repository,

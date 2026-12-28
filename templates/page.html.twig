@@ -14,6 +14,7 @@
         // Before the paint: the look of the page, no flash
         try { document.documentElement.dataset.ui = localStorage.getItem('letterpress-docs:ui') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) { document.documentElement.dataset.ui = 'light'; }
     </script>
+    <link rel="alternate" type="text/markdown" href="{{ markdownUrl }}">
     <link rel="stylesheet" href="{{ root }}assets/docs.css?{{ version }}">
 </head>
 <body>
